@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # checks/activation.nix
 #
 # The `nixiac.activation` check group -- every assertion in modules/activation.nix proven in both

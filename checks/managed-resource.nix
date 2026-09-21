@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # checks/managed-resource.nix
 #
 # The `lib.mkManagedResource` check group. Free -- no NixOS evaluation, no build, no cluster: the

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # modules/control-plane.nix
 #
 # WHICH CONTROL PLANE RUNS, AT WHICH PINNED VERSION, WITH WHICH PROVIDERS, WIRED TO WHICH

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # checks/control-plane.nix
 #
 # The `nixiac` control-plane check group: every assertion in modules/control-plane.nix proven in

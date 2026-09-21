@@ -30,7 +30,7 @@ What the module system is *not* used for here is `config` in the NixOS sense.
 These modules write no host option, which is why `flake.nix` also exports
 them as `modules.*` — the same three files under a name that does not claim a
 host — and why that claim is proven mechanically, via
-[nixtest](https://github.com/julian-corbet/nixtest-corbet-ch)'s shared
+[nixtest](https://github.com/corbet-nix/nixtest-corbet-ch)'s shared
 `lib.mkPurityChecks` fixture (see `checks/default.nix`), instead of asserted
 in prose. A GitOps renderer, or a bare `lib.evalModules`, is an equally valid
 evaluator.

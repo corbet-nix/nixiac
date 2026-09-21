@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # modules/activation.nix
 #
 # THE CRD FOOTPRINT: which managed resource TYPES a provider is allowed to materialise real CRDs

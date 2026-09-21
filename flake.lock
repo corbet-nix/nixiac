@@ -25,13 +25,13 @@
       "locked": {
         "lastModified": 1785418816,
         "narHash": "sha256-2x7/Svox5Yznk2P5OjUg6Xj0yrshLZA4cmFloDZKvSY=",
-        "owner": "julian-corbet",
+        "owner": "corbet-nix",
         "repo": "nixtest-corbet-ch",
         "rev": "8d9ae75992e3eff1f5ff3c06cf74b6a44f630bfb",
         "type": "github"
       },
       "original": {
-        "owner": "julian-corbet",
+        "owner": "corbet-nix",
         "repo": "nixtest-corbet-ch",
         "type": "github"
       }

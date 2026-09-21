@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/managed-resource.nix -- `lib.mkManagedResource`
 #
 # THE RENDERING SHAPE: one Nix attribute set in, one Crossplane managed-resource CR (as plain,

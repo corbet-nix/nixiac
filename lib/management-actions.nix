@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # lib/management-actions.nix -- `lib.managementActions`
 #
 # THE VOCABULARY TABLE: the exact set of strings Crossplane's own API accepts in a managed

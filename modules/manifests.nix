@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # modules/manifests.nix
 #
 # THE ONE OUTPUT SURFACE: `nixiac.manifests` is an attribute set of Kubernetes objects, as plain

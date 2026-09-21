@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # The smallest configuration that composes all three of nixiac's modules and exercises every
 # implemented option at least once, used by the `modules-evaluate` check.
 #

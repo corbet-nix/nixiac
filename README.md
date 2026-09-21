@@ -43,7 +43,7 @@ follows from it:
 
 - **Facts, never mechanism.** Nothing in this repo ships a systemd unit,
   touches a host, or produces a derivation. Proven mechanically rather than
-  promised, via [nixtest](https://github.com/julian-corbet/nixtest-corbet-ch)'s
+  promised, via [nixtest](https://github.com/corbet-nix/nixtest-corbet-ch)'s
   shared `lib.mkPurityChecks` fixture — called once per module file so that
   each is proven pure *alone*, not merely as a group — and every proof there
   ships with a decoy that genuinely commits the violation, so the proof is
@@ -216,7 +216,7 @@ the wrong thing to teach.
 ```nix
 # flake.nix (consumer side)
 {
-  inputs.nixiac.url = "github:julian-corbet/nixiac-corbet-ch";
+  inputs.nixiac.url = "github:corbet-nix/nixiac-corbet-ch";
 
   outputs = { self, nixpkgs, nixiac, ... }: {
     # nixiac's modules touch no host surface, so any evaluator works --
@@ -475,17 +475,17 @@ repo rather than about the consumer. (It does take `nixtest` as an input —
 a lib-only test fixture, not a product; see "Why the control plane belongs
 in Nix" above.)
 
-- [nixk3s](https://github.com/julian-corbet/nixk3s-corbet-ch) — the cluster
+- [nixk3s](https://github.com/corbet-nix/nixk3s-corbet-ch) — the cluster
   this control plane runs *on*: bare-metal k3s on NixOS with a declarative
   GitOps spine, nixidy rendering and Argo CD reconciling. nixiac assumes a
   Kubernetes API server exists and has no opinion on how it got there; the
   seam between them is that a renderer of the kind nixk3s already runs is
   exactly what `nixiac.manifests` is shaped for.
-- [nixapps](https://github.com/julian-corbet/nixapps-corbet-ch) — the
+- [nixapps](https://github.com/corbet-nix/nixapps-corbet-ch) — the
   workloads *beside* it: a cookbook of ordinary self-hosted applications as
   typed Nix, rendered to Argo CD manifests. A control plane is not an
   application platform, and neither repo needs to know the other exists.
-- [nixstorage](https://github.com/julian-corbet/nixstorage-corbet-ch) — a
+- [nixstorage](https://github.com/corbet-nix/nixstorage-corbet-ch) — a
   sibling in shape rather than in subject: the same "hard-won rules as
   enforced modules, not documentation to remember" discipline, applied to a
   ZFS storage substrate. Its disk table is where this repo's
@@ -494,6 +494,6 @@ in Nix" above.)
 
 Use any of them together or standalone.
 
-## License
+## Licence
 
-MIT.
+Outbound licence is `MIT OR Apache-2.0`. See `LICENSE-MIT` and `LICENSE-APACHE`; every source file carries `SPDX-License-Identifier: MIT OR Apache-2.0`.

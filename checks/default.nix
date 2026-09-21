@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 # checks/default.nix
 #
 # Wires this repo's check groups into `nix flake check`. FOUR groups, all eval-time, plus one

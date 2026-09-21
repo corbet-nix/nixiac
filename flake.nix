@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
 {
   description = "nixiac -- the Crossplane control plane declared in Nix, as data: which control plane runs, which providers at which PINNED versions, ProviderConfig wiring by REFERENCE (never a credential value), how much API-server memory the CRD footprint is allowed to cost, and a Nix -> Crossplane-CR rendering shape whose defaults are INVERTED against Crossplane's own -- observe-only and orphan-on-delete -- so that converging or destroying a live cloud resource has to be asked for per resource, in writing. Renders plain-data Kubernetes objects; installs nothing, applies nothing, reaches no cluster.";
 
@@ -30,7 +31,7 @@
     # purity check passing", which is worse than no check because it stops anyone from looking.
     # One recipe, taken as a dependency, cannot drift from itself.
     nixtest = {
-      url = "github:julian-corbet/nixtest-corbet-ch";
+      url = "github:corbet-nix/nixtest-corbet-ch";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
