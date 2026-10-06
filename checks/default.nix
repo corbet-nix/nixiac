@@ -40,7 +40,17 @@
 # base fixture exists, its "must build fine" check is listed first on purpose: if the base fixture is
 # itself broken, every negative check in that group is proving nothing, and that failure should be
 # the first line of the report.
-{ pkgs, lib, nixpkgs, system, nixtest, controlPlaneModule, activationModule, manifestsModule, mkManagedResource }:
+{
+  pkgs,
+  lib,
+  nixpkgs,
+  system,
+  nixtest,
+  controlPlaneModule,
+  activationModule,
+  manifestsModule,
+  mkManagedResource,
+}:
 
 let
   # Shared by every NixOS-eval fixture in this directory -- one definition, so that no check group's
@@ -49,16 +59,32 @@ let
   # would make that diff measure the copies rather than the modules.
   bareStubs = {
     boot.loader.grub.enable = false;
-    fileSystems."/" = { device = "none"; fsType = "tmpfs"; };
+    fileSystems."/" = {
+      device = "none";
+      fsType = "tmpfs";
+    };
     system.stateVersion = "25.05";
   };
 
   controlPlaneChecks = import ./control-plane.nix {
-    inherit lib nixpkgs system controlPlaneModule bareStubs;
+    inherit
+      lib
+      nixpkgs
+      system
+      controlPlaneModule
+      bareStubs
+      ;
   };
 
   activationChecks = import ./activation.nix {
-    inherit lib nixpkgs system controlPlaneModule activationModule bareStubs;
+    inherit
+      lib
+      nixpkgs
+      system
+      controlPlaneModule
+      activationModule
+      bareStubs
+      ;
   };
 
   managedResourceChecks = import ./managed-resource.nix {
@@ -72,7 +98,12 @@ let
   # one composition this repo's own README promises works ("a consumer that wants only the output
   # surface can import it alone").
   controlPlanePurity = nixtest.lib.mkPurityChecks {
-    inherit lib nixpkgs system bareStubs;
+    inherit
+      lib
+      nixpkgs
+      system
+      bareStubs
+      ;
     label = "control-plane";
     modulePath = controlPlaneModule;
     # A realistic, non-default use of control-plane's OWN options only -- deliberately no
@@ -87,19 +118,33 @@ let
           package = "xpkg.crossplane.io/example-org/provider-example";
           version = "v1.0.0";
           providerConfigApiVersion = "example.crossplane.io/v1beta1";
-          providerConfigSpec = { projectID = "a-consumer-specific-identifier"; };
-          credentialsSecret = { name = "example-credentials"; namespace = "crossplane-system"; key = "credentials"; };
+          providerConfigSpec = {
+            projectID = "a-consumer-specific-identifier";
+          };
+          credentialsSecret = {
+            name = "example-credentials";
+            namespace = "crossplane-system";
+            key = "credentials";
+          };
         };
       };
     };
     # Both facts control-plane.nix itself renders: `manifests` only once `enable` and a complete
     # provider make it render something, `helmRelease` unconditionally (see that option's own
     # header for why it has no default).
-    factPaths = [ "nixiac.manifests" "nixiac.helmRelease" ];
+    factPaths = [
+      "nixiac.manifests"
+      "nixiac.helmRelease"
+    ];
   };
 
   activationPurity = nixtest.lib.mkPurityChecks {
-    inherit lib nixpkgs system bareStubs;
+    inherit
+      lib
+      nixpkgs
+      system
+      bareStubs
+      ;
     label = "activation";
     modulePath = activationModule;
     # activation.nix's own options only -- control-plane.nix is not part of this composition at
@@ -116,7 +161,12 @@ let
   };
 
   manifestsPurity = nixtest.lib.mkPurityChecks {
-    inherit lib nixpkgs system bareStubs;
+    inherit
+      lib
+      nixpkgs
+      system
+      bareStubs
+      ;
     label = "manifests";
     modulePath = manifestsModule;
     # A CONSUMER adding its own object directly -- manifests.nix's own header names this as a
@@ -145,21 +195,18 @@ let
   report = lib.concatMapStringsSep "\n" (r: "  - ${r.name}: ${r.detail}") failed;
 
   eval-tests =
-    if failed != [ ]
-    then
+    if failed != [ ] then
       throw ''
         nixiac eval-tests FAILED (${toString (builtins.length failed)}/${toString (builtins.length results)}):
         ${report}
       ''
     else
-    # Depending on `passedCount` forces `results`, so the tests genuinely run under
-    # `nix flake check` rather than merely being defined.
-      pkgs.runCommand "nixiac-eval-tests"
-        { passedCount = toString (builtins.length results); }
-        ''
-          echo "all $passedCount nixiac eval tests passed"
-          touch $out
-        '';
+      # Depending on `passedCount` forces `results`, so the tests genuinely run under
+      # `nix flake check` rather than merely being defined.
+      pkgs.runCommand "nixiac-eval-tests" { passedCount = toString (builtins.length results); } ''
+        echo "all $passedCount nixiac eval tests passed"
+        touch $out
+      '';
 
   # ── the composed-example check: every implemented option, once, in one system ────────────────
   # A `lib.nixosSystem` composing both real modules against examples/control-plane/configuration.nix,
@@ -176,9 +223,9 @@ let
     ];
   };
 
-  modules-evaluate =
-    pkgs.writeText "nixiac-example-drvpath"
-      (builtins.unsafeDiscardStringContext composedHost.config.system.build.toplevel.drvPath);
+  modules-evaluate = pkgs.writeText "nixiac-example-drvpath" (
+    builtins.unsafeDiscardStringContext composedHost.config.system.build.toplevel.drvPath
+  );
 in
 {
   inherit eval-tests modules-evaluate;

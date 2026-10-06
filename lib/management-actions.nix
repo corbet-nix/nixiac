@@ -61,11 +61,18 @@
 #               spec match reality?"; late-initialisation answers it by rewriting the spec to match
 #               reality, after which the diff is gone and the gate reports success regardless of
 #               whether the declaration was ever right.
-{}:
+{ }:
 {
   # The exact kubebuilder Enum from crossplane/crossplane apis/core/v2/policies.go, in that
   # file's own order. Verified 2026-07-30 against the source, not against a docs page.
-  legal = [ "Observe" "Create" "Update" "Delete" "LateInitialize" "*" ];
+  legal = [
+    "Observe"
+    "Create"
+    "Update"
+    "Delete"
+    "LateInitialize"
+    "*"
+  ];
 
   # The one action that only ever READS. Populates `status.atProvider` from the live resource and
   # takes no create/update/delete action, ever.
@@ -73,13 +80,22 @@
 
   # Everything else: allowed, but only with a written reason. See this file's header for what each
   # one actually does to a resource that already exists and is in production.
-  intentRequired = [ "Create" "Update" "Delete" "LateInitialize" "*" ];
+  intentRequired = [
+    "Create"
+    "Update"
+    "Delete"
+    "LateInitialize"
+    "*"
+  ];
 
   # `spec.deletionPolicy`, the OLD pre-managementPolicies field. Two legal values, and it exists
   # only on cluster-scoped (legacy) managed resource kinds -- see lib/managed-resource.nix's own
   # header for why the modern namespaced kinds have no such field at all, and why that is not a
   # gap.
-  legalDeletionPolicies = [ "Orphan" "Delete" ];
+  legalDeletionPolicies = [
+    "Orphan"
+    "Delete"
+  ];
 
   # Names that appear in blog posts, in pull-request titles, in other people's manifests, and in
   # at least one survey of this API -- and that the API server rejects. Keyed by the wrong name,

@@ -46,10 +46,13 @@ let
   # The three fields without which an entry is not a Kubernetes object at all. Deliberately not a
   # deeper schema: nixiac does not know any provider's CRD, and validating a `spec` it cannot know
   # the shape of is what the API server is for. This checks only what makes an object ADDRESSABLE.
-  missingFields = name: m:
+  missingFields =
+    name: m:
     lib.optional (!(m ? apiVersion) || m.apiVersion == null || m.apiVersion == "") "apiVersion"
     ++ lib.optional (!(m ? kind) || m.kind == null || m.kind == "") "kind"
-    ++ lib.optional (!(m ? metadata) || !(m.metadata ? name) || m.metadata.name == null || m.metadata.name == "") "metadata.name";
+    ++ lib.optional (
+      !(m ? metadata) || !(m.metadata ? name) || m.metadata.name == null || m.metadata.name == ""
+    ) "metadata.name";
 
   broken = lib.filterAttrs (name: m: missingFields name m != [ ]) cfg.manifests;
 in
@@ -92,9 +95,11 @@ in
         message = ''
           nixiac.manifests: ${toString (lib.length (lib.attrNames broken))} entr(ies) are not
           addressable Kubernetes objects:
-          ${lib.concatStringsSep "\n" (lib.mapAttrsToList
-            (name: m: "  ${name}: missing ${lib.concatStringsSep ", " (missingFields name m)}")
-            broken)}
+          ${lib.concatStringsSep "\n" (
+            lib.mapAttrsToList (
+              name: m: "  ${name}: missing ${lib.concatStringsSep ", " (missingFields name m)}"
+            ) broken
+          )}
 
           An object without apiVersion, kind and metadata.name cannot be applied. Caught here
           because the alternative is a manifest that renders, commits and syncs cleanly and then

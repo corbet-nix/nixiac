@@ -53,7 +53,12 @@
 { config, lib, ... }:
 
 let
-  inherit (lib) mkOption types mkIf mkMerge;
+  inherit (lib)
+    mkOption
+    types
+    mkIf
+    mkMerge
+    ;
 
   cfg = config.nixiac.activation;
 
@@ -123,7 +128,10 @@ in
     activate = mkOption {
       type = types.listOf types.str;
       default = [ ];
-      example = [ "examples.example-cloud.crossplane.io" "objects.example-k8s.crossplane.io" ];
+      example = [
+        "examples.example-cloud.crossplane.io"
+        "objects.example-k8s.crossplane.io"
+      ];
       description = ''
         The managed resource types allowed to materialise real CRDs, named the way the API server
         names them (`<plural>.<group>`). Anything not listed stays an inactive definition with no

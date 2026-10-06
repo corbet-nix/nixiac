@@ -216,7 +216,7 @@ the wrong thing to teach.
 ```nix
 # flake.nix (consumer side)
 {
-  inputs.nixiac.url = "github:corbet-nix/nixiac-corbet-ch";
+  inputs.nixiac.url = "git+https://git.corbet.ch/corbet-nix/nixiac-corbet-ch.git?allRefs=1";
 
   outputs = { self, nixpkgs, nixiac, ... }: {
     # nixiac's modules touch no host surface, so any evaluator works --

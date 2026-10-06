@@ -31,15 +31,23 @@
     # purity check passing", which is worse than no check because it stops anyone from looking.
     # One recipe, taken as a dependency, cannot drift from itself.
     nixtest = {
-      url = "github:corbet-nix/nixtest-corbet-ch";
+      url = "git+https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git?allRefs=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, nixtest }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      nixtest,
+    }:
     let
       lib = nixpkgs.lib;
-      supportedSystems = [ "x86_64-linux" "aarch64-linux" ];
+      supportedSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
       forAllSystems = lib.genAttrs supportedSystems;
       pkgsFor = system: import nixpkgs { inherit system; };
     in
@@ -131,16 +139,23 @@
       # and purity check groups for the parts a single composed evaluation cannot exercise (an
       # assertion firing, a `throw` from the rendering function, the claim that these modules touch
       # no host-only surface). Same split nixstorage and nixtest already use in this family.
-      checks = forAllSystems (system:
+      checks = forAllSystems (
+        system:
         import ./checks {
           pkgs = pkgsFor system;
-          inherit lib nixpkgs system nixtest;
+          inherit
+            lib
+            nixpkgs
+            system
+            nixtest
+            ;
           controlPlaneModule = self.nixosModules.controlPlane;
           activationModule = self.nixosModules.activation;
           manifestsModule = self.nixosModules.manifests;
           mkManagedResource = self.lib.mkManagedResource;
-        });
+        }
+      );
 
-      formatter = forAllSystems (system: (pkgsFor system).nixpkgs-fmt);
+      formatter = forAllSystems (system: (pkgsFor system).nixfmt-rfc-style);
     };
 }

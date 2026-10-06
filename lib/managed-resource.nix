@@ -102,21 +102,22 @@
 # created by Crossplane. Whether the merge applies at all on an adopted resource has not been
 # proven either way here, so this function renders the field as given and does not pretend to a
 # guard it has not measured. See `experiments/README.md` #002.
-{ lib
-, apiVersion
-, kind
-, name
-, scope ? "namespaced"
-, namespace ? null
-, externalName ? null
-, forProvider ? { }
-, initProvider ? null
-, providerConfigRef ? null
-, managementPolicies ? [ "Observe" ]
-, deletionPolicy ? "Orphan"
-, acknowledgeDangerous ? null
-, labels ? { }
-, annotations ? { }
+{
+  lib,
+  apiVersion,
+  kind,
+  name,
+  scope ? "namespaced",
+  namespace ? null,
+  externalName ? null,
+  forProvider ? { },
+  initProvider ? null,
+  providerConfigRef ? null,
+  managementPolicies ? [ "Observe" ],
+  deletionPolicy ? "Orphan",
+  acknowledgeDangerous ? null,
+  labels ? { },
+  annotations ? { },
 }:
 
 let
@@ -129,9 +130,12 @@ let
 
   # `toString` on both, deliberately: a caller that passed `null` for `kind` or `name` must still
   # get this function's own message, not a Nix type error from inside the message itself.
-  require = cond: message:
-    if cond then true
-    else throw "nixiac.mkManagedResource (${toString kind} \"${toString name}\"): ${message}";
+  require =
+    cond: message:
+    if cond then
+      true
+    else
+      throw "nixiac.mkManagedResource (${toString kind} \"${toString name}\"): ${message}";
 
   # ── Shape checks: the fields that make a CR addressable at all ─────────────────────────────
   # A CR missing any of these is not a partially-configured resource, it is not a Kubernetes
@@ -143,14 +147,21 @@ let
     && require (!(blank kind)) "`kind` is required."
     && require (!(blank name)) "`name` is required -- it becomes `metadata.name`."
 
-    && require (lib.elem scope [ "namespaced" "cluster" ])
-      "`scope` must be \"namespaced\" (the modern v2 kinds) or \"cluster\" (the legacy kinds), got \"${toString scope}\". The two generations have different spec fields; see this file's header."
+    &&
+      require
+        (lib.elem scope [
+          "namespaced"
+          "cluster"
+        ])
+        "`scope` must be \"namespaced\" (the modern v2 kinds) or \"cluster\" (the legacy kinds), got \"${toString scope}\". The two generations have different spec fields; see this file's header."
 
-    && require (scope != "namespaced" || !(blank namespace))
-      "`scope = \"namespaced\"` requires a `namespace`. A namespaced object with no namespace is applied into whatever namespace the client happens to default to, which for a GitOps renderer is the renderer's own -- not a placement anyone declared."
+    &&
+      require (scope != "namespaced" || !(blank namespace))
+        "`scope = \"namespaced\"` requires a `namespace`. A namespaced object with no namespace is applied into whatever namespace the client happens to default to, which for a GitOps renderer is the renderer's own -- not a placement anyone declared."
 
-    && require (scope != "cluster" || namespace == null)
-      "`scope = \"cluster\"` must not carry a `namespace`. A cluster-scoped object's namespace is silently ignored, so setting one records an intent that never takes effect.";
+    &&
+      require (scope != "cluster" || namespace == null)
+        "`scope = \"cluster\"` must not carry a `namespace`. A cluster-scoped object's namespace is silently ignored, so setting one records an intent that never takes effect.";
 
   # ── external-name: required, never defaulted ───────────────────────────────────────────────
   externalNameOk =
@@ -166,10 +177,12 @@ let
   # several bad values stays readable in a build failure.
   oneLine = s: lib.concatStringsSep " " (lib.filter (l: l != "") (lib.splitString "\n" s));
 
-  illegalActionDetail = a:
-    if actions.rejected ? ${a}
-    then "  \"${a}\": ${oneLine actions.rejected.${a}}"
-    else "  \"${a}\": not a member of the managementPolicies enum.";
+  illegalActionDetail =
+    a:
+    if actions.rejected ? ${a} then
+      "  \"${a}\": ${oneLine actions.rejected.${a}}"
+    else
+      "  \"${a}\": not a member of the managementPolicies enum.";
 
   dangerousActions = lib.filter (a: lib.elem a actions.intentRequired) managementPolicies;
 
@@ -177,68 +190,63 @@ let
     require (managementPolicies != [ ])
       "`managementPolicies` must not be empty. An empty list declares no actions at all, so not even Observe applies -- the CR reads nothing, publishes no `status.atProvider`, and is indistinguishable from a typo. The safe minimum is [ \"Observe\" ]."
 
-    && require (illegalActions == [ ])
-      ''
-        `managementPolicies` contains ${toString (lib.length illegalActions)} value(s) the API server rejects:
-        ${lib.concatStringsSep "\n" (map illegalActionDetail illegalActions)}
-        The accepted set is exactly: ${lib.concatStringsSep ", " actions.legal}.
-        This is caught here rather than at apply time because a rejected enum member fails inside a
-        controller log in a cluster, long after the manifest rendered, committed and synced cleanly.
-      ''
+    && require (illegalActions == [ ]) ''
+      `managementPolicies` contains ${toString (lib.length illegalActions)} value(s) the API server rejects:
+      ${lib.concatStringsSep "\n" (map illegalActionDetail illegalActions)}
+      The accepted set is exactly: ${lib.concatStringsSep ", " actions.legal}.
+      This is caught here rather than at apply time because a rejected enum member fails inside a
+      controller log in a cluster, long after the manifest rendered, committed and synced cleanly.
+    ''
 
-    && require (dangerousActions == [ ] || !(blank acknowledgeDangerous))
-      ''
-        `managementPolicies` asks for ${lib.concatStringsSep ", " dangerousActions}, and `acknowledgeDangerous` is unset.
+    && require (dangerousActions == [ ] || !(blank acknowledgeDangerous)) ''
+      `managementPolicies` asks for ${lib.concatStringsSep ", " dangerousActions}, and `acknowledgeDangerous` is unset.
 
-        `Observe` is the only action nixiac applies without a written reason, because it is the only
-        one that cannot change or destroy a resource that already exists:
-          Create          -- makes a SECOND resource if `externalName` does not match the live one.
-          Update          -- converges the live resource to `spec.forProvider` in the same reconcile
-                             pass the drift is noticed. No confirmation, no drift condition.
-          Delete          -- destroys the real resource when this CR is removed.
-          LateInitialize  -- rewrites your own spec to match reality, which makes a wrong
-                             declaration look correct and destroys the evidence an adoption gate
-                             depends on.
-          *               -- all of the above. It is Crossplane's own default, which is why
-                             OMITTING the field is the most dangerous possible value.
+      `Observe` is the only action nixiac applies without a written reason, because it is the only
+      one that cannot change or destroy a resource that already exists:
+        Create          -- makes a SECOND resource if `externalName` does not match the live one.
+        Update          -- converges the live resource to `spec.forProvider` in the same reconcile
+                           pass the drift is noticed. No confirmation, no drift condition.
+        Delete          -- destroys the real resource when this CR is removed.
+        LateInitialize  -- rewrites your own spec to match reality, which makes a wrong
+                           declaration look correct and destroys the evidence an adoption gate
+                           depends on.
+        *               -- all of the above. It is Crossplane's own default, which is why
+                           OMITTING the field is the most dangerous possible value.
 
-        Set `acknowledgeDangerous` to a sentence saying why this specific resource needs it. A
-        sentence, not a boolean: it lands in the diff, it is readable by whoever inherits this, and
-        it cannot be set by reflex the way `= true` can.
-      '';
+      Set `acknowledgeDangerous` to a sentence saying why this specific resource needs it. A
+      sentence, not a boolean: it lands in the diff, it is readable by whoever inherits this, and
+      it cannot be set by reflex the way `= true` can.
+    '';
 
   # ── deletionPolicy: legal value, scope-appropriate, and gated the same way ─────────────────
   deletionOk =
-    require (lib.elem deletionPolicy actions.legalDeletionPolicies)
-      "`deletionPolicy` must be one of ${lib.concatStringsSep ", " actions.legalDeletionPolicies}, got \"${toString deletionPolicy}\"."
+    require (lib.elem deletionPolicy actions.legalDeletionPolicies) "`deletionPolicy` must be one of ${lib.concatStringsSep ", " actions.legalDeletionPolicies}, got \"${toString deletionPolicy}\"."
 
-    && require (scope != "namespaced" || deletionPolicy == "Orphan")
-      ''
-        `deletionPolicy = "${toString deletionPolicy}"` was requested on a `scope = "namespaced"`
-        resource, and the modern v2 managed-resource kinds have no `deletionPolicy` field at all --
-        crossplane-runtime constructs the modern policy resolver without one. Rendering it would
-        produce a manifest that either loses the key or is rejected for an unknown field, while the
-        operator has every reason to believe the request took effect.
+    && require (scope != "namespaced" || deletionPolicy == "Orphan") ''
+      `deletionPolicy = "${toString deletionPolicy}"` was requested on a `scope = "namespaced"`
+      resource, and the modern v2 managed-resource kinds have no `deletionPolicy` field at all --
+      crossplane-runtime constructs the modern policy resolver without one. Rendering it would
+      produce a manifest that either loses the key or is rejected for an unknown field, while the
+      operator has every reason to believe the request took effect.
 
-        On a namespaced kind, deletion behaviour comes from `managementPolicies` alone: the absence
-        of `Delete` IS orphan-on-delete. If you genuinely want Crossplane to destroy this resource,
-        add "Delete" to `managementPolicies` (which requires `acknowledgeDangerous`) rather than
-        setting a field that does not exist here.
-      ''
+      On a namespaced kind, deletion behaviour comes from `managementPolicies` alone: the absence
+      of `Delete` IS orphan-on-delete. If you genuinely want Crossplane to destroy this resource,
+      add "Delete" to `managementPolicies` (which requires `acknowledgeDangerous`) rather than
+      setting a field that does not exist here.
+    ''
 
-    && require (deletionPolicy != "Delete" || !(blank acknowledgeDangerous))
-      ''
-        `deletionPolicy = "Delete"` was requested and `acknowledgeDangerous` is unset.
+    && require (deletionPolicy != "Delete" || !(blank acknowledgeDangerous)) ''
+      `deletionPolicy = "Delete"` was requested and `acknowledgeDangerous` is unset.
 
-        This is the field that decides what happens to a REAL cloud resource when its declaration
-        goes away -- and a declaration goes away for reasons that have nothing to do with intent: a
-        rename, a refactor, a file moved between directories, a GitOps prune of a path that stopped
-        being rendered. `Orphan` (nixiac's default) makes that class of accident a no-op. `Delete`
-        makes it destructive.
+      This is the field that decides what happens to a REAL cloud resource when its declaration
+      goes away -- and a declaration goes away for reasons that have nothing to do with intent: a
+      rename, a refactor, a file moved between directories, a GitOps prune of a path that stopped
+      being rendered. `Orphan` (nixiac's default) makes that class of accident a no-op. `Delete`
+      makes it destructive.
 
-        Set `acknowledgeDangerous` to a sentence saying why this resource's lifecycle genuinely
-        belongs to the control plane.
-      '';
+      Set `acknowledgeDangerous` to a sentence saying why this resource's lifecycle genuinely
+      belongs to the control plane.
+    '';
 
   validated = shapeOk && externalNameOk && policiesOk && deletionOk;
 
@@ -248,21 +256,28 @@ let
   # single-element list in nixstorage's own disk table: a guard nothing forces is not a guard.
   guard = v: if validated then v else throw "unreachable";
 
-  spec =
-    { inherit managementPolicies forProvider; }
-    // lib.optionalAttrs (scope == "cluster") { inherit deletionPolicy; }
-    // lib.optionalAttrs (initProvider != null) { inherit initProvider; }
-    // lib.optionalAttrs (providerConfigRef != null) { providerConfigRef = { name = providerConfigRef; }; };
+  spec = {
+    inherit managementPolicies forProvider;
+  }
+  // lib.optionalAttrs (scope == "cluster") { inherit deletionPolicy; }
+  // lib.optionalAttrs (initProvider != null) { inherit initProvider; }
+  // lib.optionalAttrs (providerConfigRef != null) {
+    providerConfigRef = {
+      name = providerConfigRef;
+    };
+  };
 
 in
 guard {
   inherit apiVersion kind spec;
 
-  metadata =
-    {
-      inherit name;
-      annotations = { "crossplane.io/external-name" = externalName; } // annotations;
+  metadata = {
+    inherit name;
+    annotations = {
+      "crossplane.io/external-name" = externalName;
     }
-    // lib.optionalAttrs (labels != { }) { inherit labels; }
-    // lib.optionalAttrs (namespace != null) { inherit namespace; };
+    // annotations;
+  }
+  // lib.optionalAttrs (labels != { }) { inherit labels; }
+  // lib.optionalAttrs (namespace != null) { inherit namespace; };
 }
