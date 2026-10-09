@@ -27,7 +27,7 @@
         "lastModified": 1791293744,
         "narHash": "sha256-69L8KbMEdcuKdcNBH2C7oeAjK2GVO5o35w8nAsp0IwY=",
         "ref": "refs/heads/main",
-        "rev": "d16e997a4812a4a1f30a10cbc140e151d894df07",
+        "rev": "6b68ead0afd8a051e4f6498ae325a9b51e49001d",
         "revCount": 16,
         "type": "git",
         "url": "https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git"
