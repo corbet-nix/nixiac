@@ -23,7 +23,6 @@
         ]
       },
       "locked": {
-        "allRefs": true,
         "lastModified": 1791293744,
         "narHash": "sha256-69L8KbMEdcuKdcNBH2C7oeAjK2GVO5o35w8nAsp0IwY=",
         "ref": "refs/heads/main",
@@ -33,7 +32,6 @@
         "url": "https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git"
       },
       "original": {
-        "allRefs": true,
         "type": "git",
         "url": "https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git"
       }
