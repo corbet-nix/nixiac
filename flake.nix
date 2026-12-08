@@ -146,6 +146,7 @@
           inherit
             lib
             nixpkgs
+            self
             system
             nixtest
             ;

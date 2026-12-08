@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1791293744,
-        "narHash": "sha256-69L8KbMEdcuKdcNBH2C7oeAjK2GVO5o35w8nAsp0IwY=",
+        "lastModified": 1796746668,
+        "narHash": "sha256-9dW5fZRT8XHchUGIiqX5LyRNBW2RDDEFNu3PXptzYjY=",
         "ref": "refs/heads/main",
-        "rev": "6b68ead0afd8a051e4f6498ae325a9b51e49001d",
-        "revCount": 16,
+        "rev": "e2522f5c0e5993697873e72b662e4e1b45743a69",
+        "revCount": 29,
         "type": "git",
         "url": "https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git"
       },

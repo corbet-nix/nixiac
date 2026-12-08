@@ -44,6 +44,7 @@
   pkgs,
   lib,
   nixpkgs,
+  self,
   system,
   nixtest,
   controlPlaneModule,
@@ -229,4 +230,13 @@ let
 in
 {
   inherit eval-tests modules-evaluate;
+
+  # The shared private-pattern scan over this repo's own source, from the same nixtest fixture
+  # the purity checks above come from -- a fast-failing backstop against publishing the family's
+  # already-known private values. It reads `self`, so it scans exactly what `nix flake check`
+  # would publish.
+  leak-check = nixtest.lib.mkLeakCheck {
+    inherit pkgs;
+    src = self;
+  };
 }
