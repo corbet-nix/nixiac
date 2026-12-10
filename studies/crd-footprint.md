@@ -1,7 +1,7 @@
 # A control plane's CRD count is a memory budget, not tidiness
 
-**Provenance: a survey of upstream documentation and announcements,
-2026-07-30. Not a measurement against a running cluster here.** The numbers
+**Provenance: a survey of upstream documentation and announcements.
+Not a measurement against a running cluster here.** The numbers
 below are upstream's own, quoted with their context; nothing in this repo has
 installed a provider and measured an API server.
 

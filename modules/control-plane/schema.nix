@@ -17,9 +17,9 @@
 # There is no rollback for "the version changed while nobody was looking", because nothing recorded
 # which version it changed from.
 #
-# ⚠ AND A NAMED SUCCESSOR IS NOT A PUBLISHED ONE. Verified 2026-07-30: at least one provider
-# repository that an ARCHIVED provider's own README names as its official replacement has, five
-# months later, zero git tags, zero releases, and no package published under any registry -- while
+# ⚠ AND A NAMED SUCCESSOR IS NOT A PUBLISHED ONE. Verified against the upstream repositories: at least one provider
+# repository that an ARCHIVED provider's own README names as its official replacement had, at the time
+# of the check, zero git tags, zero releases, and no package published under any registry -- while
 # being actively maintained enough to keep taking dependency-bump commits. A populated source tree
 # is not a version you can pin. Check that a release exists before writing one down here, because
 # `version` accepts any well-shaped string and a registry cannot be consulted at eval time.
@@ -152,7 +152,7 @@ in
       # NO `default`, deliberately, and it is not an oversight: with `readOnly = true` a default
       # counts as one definition and this module's own unconditional assignment counts as a second,
       # so declaring one turns every evaluation into "the option is read-only, but it's set multiple
-      # times". Measured here 2026-07-30 against a minimal two-line module before it was understood.
+      # times". Measured against a minimal two-line module before it was understood.
       # There is no case where the default would be reached anyway -- the assignment below is
       # unconditional, precisely so a consumer can read these facts whether or not `enable` is set.
       description = ''

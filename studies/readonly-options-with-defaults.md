@@ -1,6 +1,6 @@
 # A `readOnly` NixOS option must not declare a `default`
 
-**Provenance: measured here, 2026-07-30, against nixpkgs
+**Provenance: measured here against nixpkgs
 `nixos-unstable` @ `0954f7e`.** Reproduced down to a two-line module. This is
 the one study in this directory that is this repo's own measurement rather
 than a survey of somebody else's source.

@@ -18,7 +18,7 @@
 #
 # ── THE MEASURED FINDING THIS FILE RECORDS: TWO SOURCES DISAGREED, AND THE DOCS WERE WRONG ─────
 #
-# A first survey of Crossplane's management policies (2026-07-30) reported the accepted values as
+# A first survey of Crossplane's management policies reported the accepted values as
 # `Observe`, `Create`, `Update`, `Delete`, `LateInitialize`, `MustCreate`, `Orphan`, and `*`,
 # citing a `crossplane-runtime` pull request that added an `Orphan` convenience action equal to
 # "everything except Delete".
@@ -64,7 +64,7 @@
 { }:
 {
   # The exact kubebuilder Enum from crossplane/crossplane apis/core/v2/policies.go, in that
-  # file's own order. Verified 2026-07-30 against the source, not against a docs page.
+  # file's own order. Verified against the source, not against a docs page.
   legal = [
     "Observe"
     "Create"

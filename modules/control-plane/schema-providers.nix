@@ -108,9 +108,9 @@ let
           what it was replaced from.
 
           ⚠ Verify the release EXISTS before writing it here. This option accepts any well-shaped
-          string and no registry can be consulted at eval time. Verified 2026-07-30: a provider
-          repository named as the official successor to an archived one had, five months on, zero
-          tags and zero releases despite an actively maintained source tree. "The repo is the
+          string and no registry can be consulted at eval time. Verified against the upstream repositories: a provider
+          repository named as the official successor to an archived one had, at the time of
+          the check, zero tags and zero releases despite an actively maintained source tree. "The repo is the
           successor" and "there is a version to pin" are different claims.
         '';
       };

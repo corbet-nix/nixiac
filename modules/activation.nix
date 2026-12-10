@@ -113,8 +113,8 @@ in
       description = ''
         API group and version of the activation-policy kind.
 
-        An option rather than a constant because the mechanism is alpha: `v1alpha1` is what the
-        companion ManagedResourceDefinition type was verified at (2026-07-30), and an alpha group
+        An option rather than a constant because the mechanism is alpha: `v1alpha1` is the version the
+        companion ManagedResourceDefinition type was verified at, and an alpha group
         moving to `v1beta1` is the expected course of events, not a surprise. When it moves, a
         manifest still carrying the old version is rejected as an unknown kind -- at apply time,
         after it rendered and committed cleanly -- so this needs to be a value a consumer can

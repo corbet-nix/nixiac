@@ -1,6 +1,6 @@
 # Two surveys disagreed about an enum, and the docs were wrong about a third thing
 
-**Provenance: a survey of upstream source and documentation, 2026-07-30. Not
+**Provenance: a survey of upstream source and documentation. Not
 a measurement against a running cluster.** Nothing in this repo has applied a
 manifest to a real API server; what follows is what the source says, and how
 the disagreement between two readings of it was settled.
