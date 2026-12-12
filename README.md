@@ -39,7 +39,7 @@ outputs.
 # consumer flake.nix
 {
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  inputs.nixiac.url = "git+https://git.corbet.ch/corbet-nix/nixiac-corbet-ch.git?allRefs=1";
+  inputs.nixiac.url = "git+https://git.corbet.ch/corbet-nix/nixiac.git?allRefs=1";
 
   outputs = { self, nixpkgs, nixiac, ... }: {
     nixosConfigurations.host-a = nixpkgs.lib.nixosSystem {
