@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # checks/default.nix
 #
-# Wires this repo's check groups into `nix flake check`. FOUR groups, all eval-time, plus one
+# Wires this repo's check groups into `nix flake check`. FIVE groups, all eval-time, plus one
 # composed-system evaluation:
 #
 #   ./control-plane.nix   -- every assertion in modules/control-plane.nix, in both directions:
@@ -17,6 +17,9 @@
 #                            required external name, the vocabulary check with its rejected-name
 #                            hints, the intent gate, and the scope/deletionPolicy interaction that
 #                            is the easiest thing in this repo to get quietly wrong.
+#   ./resource-ledger.nix -- lib/mkResourceLedger: S3 row synthesis and key-scope fallback,
+#                            validation rules in both directions, Markdown formatting and escaping,
+#                            and plain-data serialisability.
 #   nixtest.lib.mkPurityChecks -- the claim the rest of the repo rests on, proven mechanically:
 #                            these modules touch no host surface, so they can be evaluated by
 #                            something that is not NixOS, and the facts they publish can be read
@@ -51,6 +54,7 @@
   activationModule,
   manifestsModule,
   mkManagedResource,
+  mkResourceLedger,
 }:
 
 let
@@ -90,6 +94,10 @@ let
 
   managedResourceChecks = import ./managed-resource.nix {
     inherit lib mkManagedResource;
+  };
+
+  resourceLedgerChecks = import ./resource-ledger.nix {
+    inherit lib mkResourceLedger;
   };
 
   # ── Purity, per module file, each composed ALONE against the bare stub ──────────────────────────
@@ -190,6 +198,7 @@ let
     controlPlaneChecks.results
     ++ activationChecks.results
     ++ managedResourceChecks.results
+    ++ resourceLedgerChecks.results
     ++ purityResults;
 
   failed = builtins.filter (r: !r.ok) results;

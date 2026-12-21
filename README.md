@@ -26,6 +26,7 @@ that already exists has to be asked for, per resource, in writing.
 | `nixosModules.default` | `controlPlane` + `activation`. |
 | `modules.controlPlane`, `modules.activation`, `modules.manifests`, `modules.default` | The same modules under a name that does not claim a host. |
 | `lib.mkManagedResource` | The Nix → Crossplane managed-resource rendering function. |
+| `lib.mkResourceLedger` | The pure-Nix resource ledger synthesizer, validator, and Markdown renderer. |
 | `lib.managementActions` | The management-action vocabulary as pure data. |
 | `checks.<system>.eval-tests`, `checks.<system>.modules-evaluate`, `checks.<system>.leak-check` | The check outputs described under [Checks and tests](#checks-and-tests). |
 | `formatter.<system>` | `nixfmt-rfc-style`. |
@@ -233,6 +234,53 @@ Pure data with these fields:
 | `legalDeletionPolicies` | `[ "Orphan" "Delete" ]` |
 | `rejected` | Names such as `Orphan`, `MustCreate`, and `FullControl`, each with the text to write instead. |
 
+### `lib.mkResourceLedger` arguments
+
+`lib.mkResourceLedger` is a pure function over `lib` and plain data (no `pkgs`, no derivations). It synthesizes `s3-bucket` and `s3-store` rows from `s3Stores`, validates all rows against declared kinds/states/holders and S3 catalog parity, and returns `{ rows, errors, markdown }`.
+
+```nix
+let
+  ledger = nixiac.lib.mkResourceLedger {
+    inherit lib;
+    resources = builtins.fromTOML (builtins.readFile ./resources.toml);
+    s3Stores = {
+      store-a = {
+        key.scope = "store-wide";
+        buckets = [
+          { name = "bucket-free"; purpose = "spare bucket"; }
+        ];
+        ledger = {
+          plan = "plan-a";
+          limits = "100 GB";
+          cost = "0 EUR";
+          evidence = "console";
+          buckets.bucket-free = {
+            holder = "free";
+            state = "free";
+            since = "2026-01-01";
+            notes = "ready";
+            content = "empty";
+          };
+        };
+      };
+    };
+  };
+in
+ledger.markdown
+```
+
+| Argument | Shape | Default | Notes |
+|---|---|---|---|
+| `lib` | attribute set | required | Supplies `nixpkgs.lib` helpers used by the function. |
+| `resources` | attribute set | required | Typically from `builtins.fromTOML`; optional keys `kinds`, `states`, `projects`, and `resource` (all default to `[ ]`). |
+| `s3Stores` | attribute set | `{ }` | Keyed by store name; each entry has optional `buckets`, optional `key.scope`, and `ledger` (missing `ledger` is reported in `errors`). |
+| `ownerHolder` | string | `"infra"` | Reserved holder name for owner-operated resources. |
+| `ownerHolderDescription` | string | `"the fleet's own use"` | Description printed for `ownerHolder` in the Markdown `Holders:` footer. |
+| `gatewayLabel` | string | `"self-hosted gateway"` | Label used on `newBucket` gateway lines under `Free today:`. |
+| `title` | string | `"Resource ledger"` | Top-level `#` heading of the rendered Markdown. |
+| `generatedComment` | string or `null` | `null` | When non-null, rendered as `<!-- ... -->` between the title and intro with single blank lines. |
+| `intro` | string | ``Resources are lent to projects and return as `free` when no longer held.`` | Intro text placed between the title (or comment) and `## Spare S3 right now`. |
+
 ## The inverted defaults
 
 Crossplane's own defaults are `managementPolicies: ["*"]` (every action,
@@ -297,7 +345,7 @@ The outputs are:
 
 | Check | What it verifies |
 |---|---|
-| `checks.<system>.eval-tests` | Runs 68 control-plane checks, 21 activation checks, and 45 managed-resource checks, each assertion in both directions, plus the results of three `nixtest.lib.mkPurityChecks` calls (one each for `control-plane`, `activation`, and `manifests`). Any failed check throws a report naming each failure; otherwise it writes a marker file. |
+| `checks.<system>.eval-tests` | Runs 68 control-plane checks, 21 activation checks, 45 managed-resource checks, and 19 resource-ledger checks, each assertion in both directions, plus the results of three `nixtest.lib.mkPurityChecks` calls (one each for `control-plane`, `activation`, and `manifests`). Any failed check throws a report naming each failure; otherwise it writes a marker file. |
 | `checks.<system>.modules-evaluate` | Evaluates a `lib.nixosSystem` that composes `controlPlane`, `activation`, and `examples/control-plane/configuration.nix`, and writes the toplevel derivation path after discarding its string context. It evaluates the system and does not build it. |
 | `checks.<system>.leak-check` | Runs `nixtest.lib.mkLeakCheck` over `self`, scanning the published source for the family's known private patterns. |
 
@@ -351,6 +399,7 @@ it.
 | `modules/activation.nix` | CRD footprint budget options, assertions, and the activation-policy object. |
 | `modules/manifests.nix` | The `nixiac.manifests` output option and its addressability assertion. |
 | `lib/managed-resource.nix` | `mkManagedResource`, with the inverted defaults and its own `throw`-based guards. |
+| `lib/resource-ledger.nix` | `mkResourceLedger`, the pure-Nix resource ledger validator and Markdown renderer. |
 | `lib/management-actions.nix` | The management-action vocabulary table. |
 | `examples/control-plane/configuration.nix` | Composed example used by the `modules-evaluate` check. |
 | `checks/` | The eval-time check groups, purity checks, leak check, and composed-example evaluation. |
@@ -362,8 +411,8 @@ it.
 
 ## Status
 
-Pre-alpha. The three modules and both lib exports are implemented: schema,
-eval-time assertions, and plain-data rendering, with 134 explicitly listed
+Pre-alpha. The three modules and all three lib exports are implemented: schema,
+eval-time assertions, and plain-data rendering, with 153 explicitly listed
 check results covering the assertions in both directions, plus three purity
 checks and the composed-example evaluation.
 
@@ -388,6 +437,7 @@ What has not happened yet:
 - [x] `nixosModules.activation`
 - [x] `nixosModules.manifests`
 - [x] `lib.mkManagedResource`
+- [x] `lib.mkResourceLedger`
 - [x] `lib.managementActions`
 - [ ] a rendered manifest applied to a real cluster
 - [ ] `initProvider` on an adopted resource, measured either way

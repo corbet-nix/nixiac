@@ -128,6 +128,10 @@
         #   }
         mkManagedResource = import ./lib/managed-resource.nix;
 
+        # Pure-Nix resource ledger synthesizer, validator, and Markdown renderer.
+        # Takes only `lib` and plain data (no `pkgs`, no derivations, no private values).
+        mkResourceLedger = import ./lib/resource-ledger.nix;
+
         # The vocabulary table, exposed so a consumer can inspect or validate the accepted
         # management actions without re-reading the file -- same reason nixstorage exposes
         # `lib.partitionRoles`. Pure data; see that file's header for the measured finding it
@@ -154,6 +158,7 @@
           activationModule = self.nixosModules.activation;
           manifestsModule = self.nixosModules.manifests;
           mkManagedResource = self.lib.mkManagedResource;
+          mkResourceLedger = self.lib.mkResourceLedger;
         }
       );
 
