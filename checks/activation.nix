@@ -43,11 +43,11 @@ let
 
   bothBuildFails =
     extraConfig:
-    !(builtins.tryEval (builtins.seq (evalBoth extraConfig).system.build.toplevel true)).success;
+    !(builtins.tryEval (builtins.seq (evalBoth extraConfig).system.build.toplevel.drvPath true)).success;
 
   activationOnlyBuildFails =
     extraConfig:
-    !(builtins.tryEval (builtins.seq (evalActivationOnly extraConfig).system.build.toplevel true))
+    !(builtins.tryEval (builtins.seq (evalActivationOnly extraConfig).system.build.toplevel.drvPath true))
     .success;
 
   check = name: ok: detail: { inherit name ok detail; };
@@ -225,7 +225,7 @@ in
 
     (check "act/control-plane-module-alone-still-evaluates"
       (builtins.tryEval (
-        builtins.seq (evalControlPlaneOnly validControlPlane).system.build.toplevel true
+        builtins.seq (evalControlPlaneOnly validControlPlane).system.build.toplevel.drvPath true
       )).success
       "the control-plane module must evaluate with no activation module present at all -- it is exported standalone, and a defensive read that only works when the sibling is there is not defensive"
     )

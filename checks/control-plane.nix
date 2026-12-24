@@ -42,7 +42,7 @@ let
   # same reasoning as every sibling project's own `buildFails` in this family.
   buildFails =
     extraConfig:
-    !(builtins.tryEval (builtins.seq (evalCP extraConfig).system.build.toplevel true)).success;
+    !(builtins.tryEval (builtins.seq (evalCP extraConfig).system.build.toplevel.drvPath true)).success;
 
   check = name: ok: detail: { inherit name ok detail; };
 
