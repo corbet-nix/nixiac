@@ -234,6 +234,12 @@ in
     # Proves the shared `nixiac.manifests` declaration in modules/manifests.nix works from either
     # side: a consumer that imports only the footprint budget gets a working output surface and
     # working assertions, with no control-plane declaration anywhere in the evaluation.
+    # Control for the refusal below: the same helper accepts a valid configuration, so it does not pass on a typo.
+    (check "act/activation-module-alone-builds-when-valid"
+      (!(activationOnlyBuildFails narrowActivation))
+      "expected a narrow activation list to build with only the activation module imported, but it failed"
+    )
+
     (check "act/activation-module-alone-validates"
       (activationOnlyBuildFails {
         nixiac.activation = {
