@@ -31,7 +31,7 @@
     # purity check passing", which is worse than no check because it stops anyone from looking.
     # One recipe, taken as a dependency, cannot drift from itself.
     nixtest = {
-      url = "git+https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git";
+      url = "git+https://git.corbet.ch/corbet-nix/nixtest.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

@@ -369,7 +369,7 @@ it.
 ## Integration with sibling nix\* repos
 
 - **Inputs:** the only non-nixpkgs input is `nixtest`
-  (`git+https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git`), a lib-only
+  (`git+https://git.corbet.ch/corbet-nix/nixtest.git`), a lib-only
   test fixture used for `mkPurityChecks`, `mkLeakCheck`, and their shared
   conventions. It is not composed into any exported module.
 - **Reverse dependencies:** no sibling nix\* repository's `flake.nix` lists

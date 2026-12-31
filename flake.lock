@@ -29,11 +29,11 @@
         "rev": "e2522f5c0e5993697873e72b662e4e1b45743a69",
         "revCount": 29,
         "type": "git",
-        "url": "https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git"
+        "url": "https://git.corbet.ch/corbet-nix/nixtest.git"
       },
       "original": {
         "type": "git",
-        "url": "https://git.corbet.ch/corbet-nix/nixtest-corbet-ch.git"
+        "url": "https://git.corbet.ch/corbet-nix/nixtest.git"
       }
     },
     "root": {
